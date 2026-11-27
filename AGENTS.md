@@ -34,3 +34,21 @@ El estilo retro y el selector claro/oscuro provienen de la descripción de F02. 
 - No instalar dependencias, cambiar versiones, borrar archivos, hacer commits ni subir cambios a GitHub sin que la tarea lo requiera claramente.
 - Al cambiar de computadora, el código se comparte mediante Git/GitHub. Este archivo conserva instrucciones y contexto útil para Codex; no contiene ni sincroniza el historial completo de conversaciones.
 - Actualizar este documento cuando se cierre una actividad importante o cambie una decisión del proyecto.
+
+## Continuidad F02/F03 — 11/10/2026
+
+- Las cinco páginas React, navegación adaptable, tema, componentes y servicios de prueba están implementados en el checkout cloud. Los cambios quedan pendientes de revisión del usuario, sin commit/push/despliegue.
+- El ZIP de continuidad se leyó fuera del repositorio; no asumir que existe `referencias-f02-f03/` dentro del checkout. SRS v2.0 y arquitectura v1.0 siguen siendo la autoridad funcional y arquitectónica.
+- `frontend/docs/F02-F03-verificacion.md` documenta ejecución, flujos, pruebas y diferencias visuales. Los README se conservan sin editar durante F04 y F05. No reutilizar evidencias del HTML como pruebas de React.
+- Los servicios viven en `frontend/src/services/`. Cuentas y sesión ficticias duran en memoria; solo el tema persiste. Muestra: `luna@ejemplo.com` / `quizplay`. Una cuenta nueva no hereda su actividad.
+- «Probar la maqueta» y sus escenarios están autorizados solo en desarrollo. El panel empieza cerrado. Los estados también se recorren con formularios y pruebas separadas.
+- Las reglas definitivas de autenticación, permisos, puntuación y almacenamiento siguen pendientes del backend. No añadir juegos, administración, recuperación automática ni búsqueda de perfiles como parte de F02/F03.
+- Scripts adicionales: `test` (Node), `test:browser` (Playwright) y `test:visual` (capturas). La única dependencia añadida es Playwright de desarrollo; se conservaron las versiones existentes.
+
+## Continuidad F04 — 27/11/2026
+
+- Se incorporó al original de Windows el avance de `Quizplay - prueba - f04`, que se conserva como copia independiente. `frontend/docs/F04-verificacion.md` registra la implementación cloud del 13/10 y `frontend/docs/F04-navegador-windows.md` registra el diagnóstico del 14/10. Las trazas y capturas de esas sesiones quedaron en la copia de prueba.
+- Playwright inicia Vite en el puerto estricto 5175 sin reutilizar servidores y usa un trabajador por defecto. En PowerShell, usar `npm.cmd run test:browser` para navegador y `npm.cmd test` para servicios.
+- En el original se ajustaron las pruebas de búsqueda y geometría de F04 y se estabilizaron cuatro casos de `flows.spec.js`. Los cuatro casos pasaron dos veces en ejecuciones enfocadas. La regresión final aprobó los 37 casos sin reintentos. También pasaron lint, las 10 pruebas de servicios y el build. Las trazas y los resultados se detallan en `frontend/docs/F04-navegador-windows.md`.
+- Las cuentas, la sesión y las interacciones del catálogo se simulan en memoria. Solo el tema persiste. «Jugar» muestra un aviso sin crear partidas ni registrar actividad. La autenticación, los permisos y el almacenamiento definitivos siguen pendientes del backend.
+- Siguen pendientes la revisión visual del usuario, las capturas de F04 y la prueba en celular físico. El traslado conserva el alcance de F02/F03/F04.
