@@ -4,9 +4,8 @@ import compactLogo from '../assets/Q-logo-original.png'
 import { catalogModes as modes } from '../data/catalog.js'
 import { Modal } from './ui.jsx'
 
-export default function Layout({ route, modeId, user, onSignOut, children }) {
+export default function Layout({ route, modeId, user, onSignOut, mobileOpen, setMobileOpen, children }) {
   const [collapsed, setCollapsed] = useState(false)
-  const [mobileOpen, setMobileOpen] = useState(false)
   const [theme, setTheme] = useState(() => {
     try {
       return localStorage.getItem('quizplay-theme') === 'dark'
@@ -31,7 +30,7 @@ export default function Layout({ route, modeId, user, onSignOut, children }) {
     }
     media.addEventListener('change', close)
     return () => media.removeEventListener('change', close)
-  }, [])
+  }, [setMobileOpen])
   const account = (
     <>
       <a
@@ -62,12 +61,7 @@ export default function Layout({ route, modeId, user, onSignOut, children }) {
   )
   function navigation(mobile = false) {
     return (
-      <nav
-        aria-label={mobile ? 'Navegación móvil' : 'Navegación principal'}
-        onClick={() => {
-          if (mobile) setMobileOpen(false)
-        }}
-      >
+      <nav aria-label={mobile ? 'Navegación móvil' : 'Navegación principal'}>
         <a
           className="nav-link"
           href="/"
@@ -161,7 +155,6 @@ export default function Layout({ route, modeId, user, onSignOut, children }) {
             <a
               className="drawer-brand"
               href="/"
-              onClick={() => setMobileOpen(false)}
             >
               <img src={logo} alt="QuizPlay — Inicio" />
             </a>

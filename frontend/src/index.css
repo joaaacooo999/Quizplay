@@ -242,6 +242,10 @@ main:focus {
   font-size: 13px;
   margin-top: 6px;
 }
+.field-hint {
+  font-size: 13px;
+  margin-top: 6px;
+}
 .notice {
   padding: 16px;
   border-radius: 10px;

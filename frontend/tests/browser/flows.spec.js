@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test'
 
+const registrationPassword = 'CuentaNueva2026'
+
 async function signIn(page) {
   await page.goto('/inicio-sesion')
   await page.getByLabel('Correo electrónico').fill('luna@ejemplo.com')
@@ -66,7 +68,7 @@ test('registro: campos, correo inválido, duplicado, carga, éxito y perfil prop
     page.getByText('Ingresá un correo electrónico válido.'),
   ).toBeVisible()
   await page.getByLabel('Correo electrónico').fill('luna@ejemplo.com')
-  await page.getByLabel('Contraseña', { exact: true }).fill('x')
+  await page.getByLabel('Contraseña', { exact: true }).fill(registrationPassword)
   await submit.click()
   await expect(
     page.getByText('Registro en curso', { exact: true }),
@@ -168,6 +170,7 @@ test('edición: foto ilegible, vista previa, cancelación y guardado confirmado'
     /^data:image\/png/,
   )
   await page.getByRole('link', { name: 'Cancelar', exact: true }).click()
+  await page.getByRole('button', { name: 'Descartar cambios' }).click()
   await expect(page.getByRole('heading', { name: 'luna_quiz' })).toBeVisible()
   await expect(page.locator('.avatar img')).toHaveAttribute('src', original)
   await page.getByRole('link', { name: 'Editar perfil', exact: true }).click()
@@ -214,13 +217,13 @@ test('salir durante registro/ingreso/guardado no aplica respuestas obsoletas', a
   await page.goto('/registro')
   await holdNextAccountOperation(page, 'register')
   await page.getByLabel('Correo electrónico').fill('cancelada@ejemplo.com')
-  await page.getByLabel('Contraseña', { exact: true }).fill('x')
+  await page.getByLabel('Contraseña', { exact: true }).fill(registrationPassword)
   await page.getByRole('button', { name: 'Registrarme', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Registrando…' })).toBeDisabled()
   await page.getByRole('link', { name: 'Iniciar sesión', exact: true }).click()
   await releaseAbortedAccountOperation(page)
   await page.getByLabel('Correo electrónico').fill('cancelada@ejemplo.com')
-  await page.getByLabel('Contraseña', { exact: true }).fill('x')
+  await page.getByLabel('Contraseña', { exact: true }).fill(registrationPassword)
   await page
     .getByRole('button', { name: 'Iniciar sesión', exact: true })
     .click()
@@ -247,6 +250,7 @@ test('salir durante registro/ingreso/guardado no aplica respuestas obsoletas', a
   await expect(page.getByRole('button', { name: 'Guardando…' })).toBeDisabled()
   await page.getByRole('link', { name: 'Cancelar', exact: true }).click()
   await releaseAbortedAccountOperation(page)
+  await page.getByRole('button', { name: 'Descartar cambios' }).click()
   await expect(page.getByRole('heading', { name: 'luna_quiz' })).toBeVisible()
 })
 
@@ -401,6 +405,13 @@ test('formulario por teclado y navegación atrás/adelante', async ({ page }) =>
   await page.getByRole('link', { name: 'Editar perfil', exact: true }).click()
   await page.getByLabel('Nombre de usuario').fill('Borrador sin guardar')
   await page.goBack()
+  const confirmation = page.getByRole('dialog', { name: 'Cambios sin guardar' })
+  await expect(confirmation.getByRole('button', { name: 'Seguir editando' })).toBeFocused()
+  await confirmation.getByRole('button', { name: 'Seguir editando' }).click()
+  await expect(page).toHaveURL('/editar-perfil')
+  await expect(page.getByLabel('Nombre de usuario')).toHaveValue('Borrador sin guardar')
+  await page.goBack()
+  await confirmation.getByRole('button', { name: 'Descartar cambios' }).click()
   await expect(page.getByRole('heading', { name: 'luna_quiz' })).toBeVisible()
   await page.goForward()
   await expect(page.getByLabel('Nombre de usuario')).toHaveValue('luna_quiz')

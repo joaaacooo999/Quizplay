@@ -27,11 +27,12 @@ export function RetroTitle({ children, as: Tag = 'h1', className = '' }) {
     </Tag>
   )
 }
-export function Avatar({ profile, photo = profile?.photo }) {
+export function Avatar({ profile, photo = profile?.photo, name = profile?.name }) {
+  const displayName = name?.trim()
   return (
     <div className="avatar">
       {photo ? (
-        <img src={photo} alt={`Foto de ${profile?.name || 'perfil'}`} />
+        <img src={photo} alt={displayName ? `Foto de ${displayName}` : 'Foto de perfil'} />
       ) : (
         <span role="img" aria-label="Sin foto de perfil">
           ♙
@@ -40,20 +41,22 @@ export function Avatar({ profile, photo = profile?.photo }) {
     </div>
   )
 }
-export function Field({ label, error, id, ...props }) {
+export function Field({ label, error, hint, id, ...props }) {
+  const description = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ')
   return (
     <div className="field">
       <label htmlFor={id}>{label}</label>
       <input
         id={id}
         aria-invalid={!!error}
-        aria-describedby={error ? `${id}-error` : undefined}
+        aria-describedby={description || undefined}
         {...props}
       />
+      {hint && <p id={`${id}-hint`} className="muted field-hint">{hint}</p>}
       {error && (
-        <p id={`${id}-error`} className="field-error">
-          {error}
-        </p>
+        <div id={`${id}-error`} className="field-error" role="alert">
+          {Array.isArray(error) ? error.map(message => <div key={message}>{message}</div>) : error}
+        </div>
       )}
     </div>
   )
@@ -83,17 +86,22 @@ export function GuestNote() {
     </div>
   )
 }
-export function Modal({ title, onClose, children, drawer = false, heading, compact = false }) {
+let openDialogs = 0
+let previousOverflow
+
+export function Modal({ title, onClose, children, drawer = false, heading, compact = false, showClose = true, describedBy }) {
   const ref = useRef(null)
   useEffect(() => {
     const previous = document.activeElement,
       dialog = ref.current
-    const overflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+    if (openDialogs++ === 0) {
+      previousOverflow = document.body.style.overflow
+      document.body.style.overflow = 'hidden'
+    }
     dialog.showModal()
     return () => {
       dialog.close()
-      document.body.style.overflow = overflow
+      if (--openDialogs === 0) document.body.style.overflow = previousOverflow
       previous?.focus()
     }
   }, [])
@@ -102,6 +110,7 @@ export function Modal({ title, onClose, children, drawer = false, heading, compa
       ref={ref}
       className={drawer ? 'drawer' : `modal ${compact ? 'compact-modal' : ''}`}
       aria-label={title}
+      aria-describedby={describedBy}
       onCancel={(event) => {
         event.preventDefault()
         onClose()
@@ -138,9 +147,11 @@ export function Modal({ title, onClose, children, drawer = false, heading, compa
     >
       <div className="dialog-heading">
         {heading || <h2>{title}</h2>}
-        <button className="secondary" onClick={onClose} autoFocus>
-          Cerrar ×
-        </button>
+        {showClose && (
+          <button className="secondary" onClick={onClose} autoFocus>
+            Cerrar ×
+          </button>
+        )}
       </div>
       {children}
     </dialog>

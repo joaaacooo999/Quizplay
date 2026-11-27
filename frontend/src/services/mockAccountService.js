@@ -1,5 +1,7 @@
 // Adaptador temporal: solo datos ficticios en memoria. NO es autenticación real.
 // La API Node/Express futura debe validar credenciales, permisos y propiedad.
+import { getPasswordErrors, normalizeProfileName, requiredProfileName } from './accountValidation.js'
+
 export class ServiceError extends Error {
   constructor(message, field) {
     super(message)
@@ -34,6 +36,9 @@ export function createMockAccountService({
   return {
     async register({ email, password }, { signal } = {}) {
       await wait(signal)
+      signal?.throwIfAborted()
+      const errors = getPasswordErrors(password)
+      if (errors.length) throw new ServiceError(errors.join(' '), 'password')
       const key = email.trim().toLowerCase()
       if (accounts.has(key))
         throw new ServiceError('Este correo ya está registrado.', 'email')
@@ -50,6 +55,7 @@ export function createMockAccountService({
     },
     async signIn({ email, password }, { signal } = {}) {
       await wait(signal)
+      signal?.throwIfAborted()
       const key = email.trim().toLowerCase(),
         account = accounts.get(key)
       if (!account || account.password !== password)
@@ -64,12 +70,16 @@ export function createMockAccountService({
       return current() ? { ...current() } : null
     },
     async updateProfile({ name, photo }, { signal } = {}) {
+      const editingAccount = current()
       await wait(signal)
-      if (!current())
+      signal?.throwIfAborted()
+      if (!editingAccount || editingAccount !== current())
         throw new ServiceError('Iniciá sesión para editar tu perfil.')
+      const normalizedName = normalizeProfileName(name)
+      if (!normalizedName) throw new ServiceError(requiredProfileName, 'username')
       // Solo se admiten campos de presentación; nunca actividad o permisos del cliente.
-      Object.assign(current(), { name, photo })
-      return { ...current() }
+      Object.assign(editingAccount, { name: normalizedName, photo })
+      return { ...editingAccount }
     },
     signOut() {
       session = null

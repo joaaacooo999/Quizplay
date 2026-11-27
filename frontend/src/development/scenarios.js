@@ -1,7 +1,8 @@
-import samplePhoto from '../assets/foto-perfil-muestra.jpg'
+import samplePhoto from '../assets/foto-perfil-muestra.jpg?inline'
 import { createMockAccountService, ServiceError } from '../services/mockAccountService.js'
 
 export const credentials = { email: 'luna@ejemplo.com', password: 'quizplay' }
+const registrationPassword = 'QuizPlayMuestra2026'
 export const seedAccounts = [{
   password: credentials.password,
   profile: { email: credentials.email, name: 'luna_quiz', photo: samplePhoto,
@@ -46,8 +47,9 @@ export const development = {
       state,
       autoSubmit: state !== 'normal',
       values: state === 'empty' ? { email: '', password: '' }
-        : route === '/registro' && ['success', 'loading'].includes(state)
-          ? { email: `muestra${++sequence}@ejemplo.com`, password: 'quizplay' }
+        : route === '/registro'
+          ? { email: state === 'existing' ? credentials.email : `muestra${++sequence}@ejemplo.com`,
+            password: registrationPassword }
           : { ...credentials, password: state === 'invalid' ? 'incorrecta' : credentials.password },
       name: `Luna muestra ${++sequence}`,
     }

@@ -1,5 +1,7 @@
 # F02/F03 · Revisión del 12/10/2026
 
+El comportamiento vigente de Registro y Editar perfil se documenta en [Correcciones F03 del 27/11/2026](F03-correcciones.md). Los resultados de octubre se conservan como evidencia histórica.
+
 Trabajo realizado en `revision-f02-f03`, creada desde `work` en este checkout. Se conservaron los cambios existentes. `frontend/README.md`, `package.json` y `package-lock.json` mantienen exactamente sus bytes iniciales; no se instalaron dependencias. Sin commit, push ni PR.
 
 ## Comportamientos actuales

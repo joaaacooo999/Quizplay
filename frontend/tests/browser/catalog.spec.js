@@ -8,7 +8,7 @@ async function spa(page, path) {
 async function login(page, email = 'luna@ejemplo.com', register = false) {
   await spa(page, register ? '/registro' : '/inicio-sesion')
   await page.getByLabel('Correo electrónico').fill(email)
-  await page.getByLabel('Contraseña', { exact: true }).fill('quizplay')
+  await page.getByLabel('Contraseña', { exact: true }).fill(register ? 'CatalogoMuestra2026' : 'quizplay')
   await page.getByRole('button', { name: register ? 'Registrarme' : 'Iniciar sesión', exact: true }).click()
   await expect(page).toHaveURL('/perfil')
 }

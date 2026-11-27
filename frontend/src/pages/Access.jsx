@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { accountService } from '../services/index.js'
+import { getPasswordErrors, passwordRequirements } from '../services/accountValidation.js'
 import { Field, GuestNote, Notice, RetroTitle } from '../components/ui.jsx'
 export default function Access({ register = false, onSignIn, demo }) {
   const [values, setValues] = useState(demo?.autoSubmit ? demo.values : { email: '', password: '' })
@@ -20,7 +21,10 @@ export default function Access({ register = false, onSignIn, demo }) {
     if (!values.email.trim()) next.email = 'Ingresá tu correo electrónico.'
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim()))
       next.email = 'Ingresá un correo electrónico válido.'
-    if (!values.password) next.password = 'Ingresá tu contraseña.'
+    if (register) {
+      const passwordErrors = getPasswordErrors(values.password)
+      if (passwordErrors.length) next.password = passwordErrors
+    } else if (!values.password) next.password = 'Ingresá tu contraseña.'
     setErrors(next)
     if (Object.keys(next).length) {
       document.getElementById(Object.keys(next)[0]).focus()
@@ -79,6 +83,7 @@ export default function Access({ register = false, onSignIn, demo }) {
           required
           placeholder="Ingresá tu contraseña"
           value={values.password}
+          hint={register ? passwordRequirements : undefined}
           error={errors.password}
           onChange={(e) => change('password', e.target.value)}
           disabled={status !== 'idle'}
